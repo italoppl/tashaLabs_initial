@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-lang="pt">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Tasha Labs — IA, Tecnologia e Produtos Gamificados</title>
+  <meta name="description" content="Tasha Labs: estúdio de produtos digitais com IA, engenharia de software e experiências gamificadas."/>
+  <link rel="icon" href="favicon.ico" sizes="any"/>
+  <link rel="icon" type="image/png" href="assets/favicon-32.png" sizes="32x32"/>
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <style>
+/* ═══════════════════════════════════════════
+   VARIABLES
+   ═══════════════════════════════════════════ */
+:root {
+  --bg: #050709;
+  --bg2: #0a0d14;
+  --surface: rgba(255,255,255,.045);
+  --surfaceH: rgba(255,255,255,.08);
+  --border: rgba(255,255,255,.08);
+  --borderB: rgba(255,255,255,.18);
+  --text: #e4e8ff;
+  --muted: #7d84a5;
+  --dim: #4c5272;
+  --cyan: #00d4ff;
+  --violet: #8b5cf6;
+  --magenta: #d946ef;
+  --grad: linear-gradient(135deg, var(--cyan), var(--violet), var(--magenta));
+  --gradT: linear-gradient(90deg, #fff, var(--cyan), var(--violet));
+  --R: 20px;
+  --RL: 32px;
+}
+
+/* ═══════════════════════════════════════════
+   RESET
+   ═══════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Outfit',system-ui,sans-serif;color:var(--text);background:var(--bg);overflow-x:hidden;line-height:1.65;font-weight:400}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+
+/* ═══════════════════════════════════════════
+   AMBIENT CANVAS BG
+   ═══════════════════════════════════════════ */
+#bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* ═══════════════════════════════════════════
+   LAYOUT
+   ═══════════════════════════════════════════ */
+.shell{width:min(1140px,100% - 48px);margin:0 auto;position:relative;z-index:2}
+
+/* ═══════════════════════════════════════════
+   TYPE
+   ═══════════════════════════════════════════ */
+h1,h2,h3{letter-spacing:-.04em;line-height:1.08;font-weight:800}
+h1{font-size:clamp(2.6rem,5.8vw,5.8rem)}
+h2{font-size:clamp(1.9rem,3.6vw,3.6rem)}
+h3{font-size:1.2rem}
+.gt{background:var(--gradT);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+/* ═══════════════════════════════════════════
+   BUTTONS
+   ═══════════════════════════════════════════ */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 24px;border-radius:999px;font-weight:600;font-size:.9rem;transition:all .22s ease;white-space:nowrap}
+.btn-p{background:var(--grad);color:#fff;box-shadow:0 0 50px rgba(0,212,255,.22)}
+.btn-p:hover{transform:translateY(-2px);box-shadow:0 0 70px rgba(0,212,255,.35)}
+.btn-g{border:1px solid var(--borderB);background:rgba(255,255,255,.05);backdrop-filter:blur(8px)}
+.btn-g:hover{background:rgba(255,255,255,.10);border-color:rgba(0,212,255,.4);transform:translateY(-2px)}
+
+/* ═══════════════════════════════════════════
+   i18n
+   ═══════════════════════════════════════════ */
+span[data-en],p[data-en],div[data-en],h1[data-en],h2[data-en],h3[data-en],a[data-en],small[data-en],li[data-en]{display:none}
+html[data-lang=en] span[data-pt],html[data-lang=en] p[data-pt],html[data-lang=en] div[data-pt],html[data-lang=en] h1[data-pt],html[data-lang=en] h2[data-pt],html[data-lang=en] h3[data-pt],html[data-lang=en] a[data-pt],html[data-lang=en] small[data-pt],html[data-lang=en] li[data-pt]{display:none}
+html[data-lang=en] span[data-en],html[data-lang=en] p[data-en],html[data-lang=en] div[data-en],html[data-lang=en] h1[data-en],html[data-lang=en] h2[data-en],html[data-lang=en] h3[data-en],html[data-lang=en] a[data-en],html[data-lang=en] small[data-en],html[data-lang=en] li[data-en]{display:revert}
+
+/* ═══════════════════════════════════════════
+   HEADER
+   ═══════════════════════════════════════════ */
+header{position:fixed;top:0;left:0;right:0;z-index:100;padding:14px 0}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:8px 12px 8px 18px;border-radius:999px;
+  border:1px solid var(--border);background:rgba(5,7,9,.80);
+  backdrop-filter:blur(24px) saturate(1.4);
+  box-shadow:0 10px 50px rgba(0,0,0,.50)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-logo{width:36px;height:36px;border-radius:12px;object-fit:cover;border:1px solid rgba(255,255,255,.10)}
+.brand-name{font-weight:800;font-size:1.05rem;letter-spacing:-.03em}
+.brand-sub{font-size:.66rem;font-weight:400;color:var(--dim);letter-spacing:.04em;display:block}
+nav.links{display:flex;gap:20px}
+nav.links a{color:var(--muted);font-size:.88rem;font-weight:500;transition:color .2s;letter-spacing:-.01em}
+nav.links a:hover{color:var(--text)}
+.nav-r{display:flex;align-items:center;gap:8px}
+
+/* lang toggle */
+.lt{position:relative;width:76px;height:36px;border-radius:999px;border:1px solid var(--borderB);background:rgba(255,255,255,.06);display:inline-flex;align-items:center;justify-content:space-between;padding:0 9px}
+.lt-pill{position:absolute;width:32px;height:28px;border-radius:999px;top:3px;left:3px;background:var(--grad);box-shadow:0 0 14px rgba(0,212,255,.3);transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+html[data-lang=en] .lt-pill{transform:translateX(35px)}
+.lt span{position:relative;z-index:1;font-size:.72rem;font-weight:700;color:var(--dim)}
+html[data-lang=pt] .lt .lpt{color:#fff}
+html[data-lang=en] .lt .len{color:#fff}
+
+/* ═══════════════════════════════════════════
+   HERO
+   ═══════════════════════════════════════════ */
+.hero{min-height:100vh;display:flex;align-items:center;padding:120px 0 60px;position:relative;overflow:hidden}
+.hero-inner{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.hero-left{display:flex;flex-direction:column;gap:24px}
+.hero-lead{color:var(--muted);font-size:clamp(1rem,1.4vw,1.12rem);line-height:1.72;max-width:500px}
+.hero-ctas{display:flex;gap:10px;flex-wrap:wrap}
+
+/* Pillar badges in hero */
+.hero-badges{display:flex;gap:10px;flex-wrap:wrap;padding-top:4px}
+.hbadge{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.04);font-size:.78rem;font-weight:600;color:var(--muted);backdrop-filter:blur(8px);transition:all .2s}
+.hbadge:hover{border-color:rgba(0,212,255,.35);color:var(--text);background:rgba(0,212,255,.06)}
+.hbadge .hb-icon{font-size:.9rem}
+
+/* Hero visual */
+.hero-vis{position:relative}
+.hero-card{border:1px solid var(--border);border-radius:var(--RL);padding:6px;
+  background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));
+  box-shadow:0 30px 100px rgba(0,0,0,.6);position:relative;overflow:hidden}
+.hero-card::before{content:'';position:absolute;inset:0;border-radius:inherit;
+  background:radial-gradient(ellipse at 65% 25%,rgba(0,212,255,.08),transparent 50%),
+             radial-gradient(ellipse at 35% 75%,rgba(139,92,246,.07),transparent 50%)}
+.logo-stage{min-height:420px;border-radius:26px;
+  background:radial-gradient(ellipse at 50% 30%,rgba(139,92,246,.14),transparent 50%),
+             linear-gradient(180deg,rgba(5,7,9,.2),rgba(5,7,9,.65));
+  border:1px solid rgba(255,255,255,.06);display:grid;place-items:center;overflow:hidden;position:relative}
+.logo-stage img{width:min(85%,500px);filter:drop-shadow(0 0 40px rgba(0,212,255,.25)) drop-shadow(0 0 90px rgba(139,92,246,.15));position:relative;z-index:1;
+  animation:logoFloat 6s ease-in-out infinite alternate}
+@keyframes logoFloat{0%{transform:translateY(0)}100%{transform:translateY(-10px)}}
+.fb{position:absolute;border:1px solid rgba(255,255,255,.12);background:rgba(5,7,9,.82);backdrop-filter:blur(14px);border-radius:14px;padding:8px 12px;font-size:.76rem;font-weight:600;color:var(--text);box-shadow:0 10px 35px rgba(0,0,0,.45);display:flex;align-items:center;gap:7px;z-index:2}
+.fb-1{top:16px;left:14px;animation:fby 3.5s ease-in-out infinite alternate}
+.fb-2{top:70px;right:14px;animation:fby 3.5s ease-in-out infinite alternate;animation-delay:-1.2s}
+.fb-3{bottom:20px;left:20px;animation:fby 3.5s ease-in-out infinite alternate;animation-delay:-2.4s}
+@keyframes fby{0%{transform:translateY(0)}100%{transform:translateY(-7px)}}
+
+/* ═══════════════════════════════════════════
+   SECTION SHARED
+   ═══════════════════════════════════════════ */
+section{padding:80px 0}
+.sec-label{display:inline-block;margin-bottom:12px;font-size:.70rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--cyan)}
+.sec-head{max-width:620px;margin-bottom:48px}
+.sec-head p{color:var(--muted);font-size:.95rem;line-height:1.72;margin-top:12px}
+.divider{width:100%;height:1px;background:linear-gradient(90deg,transparent,var(--border),rgba(0,212,255,.15),var(--border),transparent)}
+
+/* ═══════════════════════════════════════════
+   PILLARS
+   ═══════════════════════════════════════════ */
+.pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.pillar{border:1px solid var(--border);border-radius:var(--R);padding:24px 20px;background:var(--surface);transition:all .25s ease;position:relative;overflow:hidden}
+.pillar::after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(135deg,rgba(0,212,255,.05),rgba(139,92,246,.04));opacity:0;transition:opacity .25s}
+.pillar:hover{transform:translateY(-5px);border-color:rgba(0,212,255,.28);background:var(--surfaceH)}
+.pillar:hover::after{opacity:1}
+.p-icon{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:1.3rem;background:linear-gradient(135deg,rgba(0,212,255,.12),rgba(139,92,246,.12));border:1px solid rgba(255,255,255,.10);margin-bottom:14px;box-shadow:0 0 24px rgba(0,212,255,.08)}
+.pillar h3{font-size:1.05rem;margin-bottom:8px}
+.pillar p{color:var(--muted);font-size:.84rem;line-height:1.6}
+
+/* ═══════════════════════════════════════════
+   TAG
+   ═══════════════════════════════════════════ */
+.tag{display:inline-block;padding:4px 11px;border-radius:999px;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--grad)}
+
+/* ═══════════════════════════════════════════
+   PRODUCTS — Desktop grid, Mobile carousel
+   ═══════════════════════════════════════════ */
+.products-scroll{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.prod{border:1px solid var(--border);border-radius:var(--RL);padding:28px 24px;
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.025));
+  display:flex;flex-direction:column;min-height:340px;position:relative;overflow:hidden;
+  cursor:pointer;transition:all .25s ease}
+.prod::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent)}
+.prod:hover{transform:translateY(-6px);border-color:rgba(0,212,255,.28);box-shadow:0 25px 70px rgba(0,0,0,.50)}
+.prod-glow{position:absolute;width:180px;height:180px;top:-70px;right:-50px;border-radius:50%;pointer-events:none}
+.pg1{background:radial-gradient(circle,rgba(0,212,255,.14),transparent 65%)}
+.pg2{background:radial-gradient(circle,rgba(139,92,246,.18),transparent 65%)}
+.pg3{background:radial-gradient(circle,rgba(217,70,239,.14),transparent 65%)}
+.prod h3{font-size:1.5rem;font-weight:800;margin:14px 0 8px}
+.prod>p{color:var(--muted);font-size:.88rem;line-height:1.65;flex:1}
+.prod-status{margin-top:18px;display:flex;align-items:center;gap:8px}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan);animation:pulse-dot 2s infinite}
+@keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.7)}}
+.status-text{font-size:.78rem;font-weight:600;color:var(--cyan);letter-spacing:.04em}
+.prod-peek{margin-top:14px;font-size:.82rem;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:6px;transition:color .2s}
+.prod:hover .prod-peek{color:var(--cyan)}
+
+/* ═══════════════════════════════════════════
+   PRODUCT MODAL
+   ═══════════════════════════════════════════ */
+.modal-overlay{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.75);backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:24px;opacity:0;transition:opacity .25s ease}
+.modal-overlay.active{display:flex;opacity:1}
+.modal{max-width:680px;width:100%;max-height:90vh;overflow-y:auto;
+  border:1px solid var(--borderB);border-radius:var(--RL);padding:32px;
+  background:linear-gradient(180deg,#0e1018,#080a12);
+  box-shadow:0 40px 120px rgba(0,0,0,.80);position:relative}
+.modal-close{position:absolute;top:16px;right:16px;width:36px;height:36px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.06);display:grid;place-items:center;font-size:1.1rem;color:var(--muted);transition:all .15s}
+.modal-close:hover{background:rgba(255,255,255,.12);color:var(--text)}
+.modal-img{width:100%;border-radius:var(--R);margin:16px 0 20px;border:1px solid var(--border);aspect-ratio:16/10;object-fit:cover;background:var(--surface)}
+.modal h2{font-size:1.8rem;margin-bottom:8px}
+.modal p{color:var(--muted);font-size:.92rem;line-height:1.72;margin-bottom:12px}
+.modal-feats{display:flex;flex-direction:column;gap:8px;margin:16px 0}
+.modal-feat{display:flex;align-items:center;gap:8px;font-size:.88rem;color:#b8bdd8}
+.modal-feat::before{content:'✦';color:var(--cyan);font-size:.7rem;flex:0 0 auto}
+
+/* ═══════════════════════════════════════════
+   SERVICES
+   ═══════════════════════════════════════════ */
+.services{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.svc{border:1px solid var(--border);border-radius:var(--R);padding:26px 22px;background:var(--surface);display:flex;flex-direction:column;min-height:280px;transition:all .25s ease}
+.svc:hover{transform:translateY(-4px);border-color:rgba(139,92,246,.35);background:var(--surfaceH)}
+.svc-num{font-size:2.8rem;font-weight:900;color:rgba(255,255,255,.04);line-height:1;margin-bottom:10px}
+.svc h3{font-size:1.1rem;margin-bottom:8px}
+.svc p{color:var(--muted);font-size:.86rem;line-height:1.65;flex:1}
+
+/* ═══════════════════════════════════════════
+   PROCESS — Gamified
+   ═══════════════════════════════════════════ */
+.process-track{display:grid;grid-template-columns:repeat(4,1fr);gap:0;position:relative}
+.proc{text-align:center;padding:28px 18px;position:relative;display:flex;flex-direction:column;align-items:center}
+.proc-badge{width:64px;height:64px;flex:0 0 64px;margin-bottom:16px;border-radius:50%;
+  background:var(--surface);border:2px solid var(--border);
+  display:grid;place-items:center;font-size:1.6rem;
+  position:relative;z-index:3;transition:all .3s ease;
+  box-shadow:0 0 0 6px var(--bg)}
+.proc:hover .proc-badge{border-color:var(--cyan);background:rgba(0,212,255,.08);box-shadow:0 0 0 6px var(--bg),0 0 30px rgba(0,212,255,.2);transform:scale(1.1)}
+.proc-label{font-size:.65rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan);margin-bottom:6px}
+.proc h3{font-size:1.05rem;margin-bottom:6px;min-height:1.2em}
+.proc p{color:var(--muted);font-size:.82rem;line-height:1.6;height:40px}
+/* connector line — fixed position relative to badge center */
+.proc-line{position:absolute;top:58px;left:calc(50% + 38px);width:calc(100% - 76px);height:2px;z-index:1;
+  background:linear-gradient(90deg,var(--cyan),var(--violet))}
+.proc:last-child .proc-line{display:none}
+/* XP bar */
+.xp-bar{margin-top:12px;height:4px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden;width:80%}
+.xp-fill{height:100%;border-radius:999px;background:var(--grad);transition:width .6s ease}
+
+/* ═══════════════════════════════════════════
+   CTA
+   ═══════════════════════════════════════════ */
+.cta-band{border:1px solid rgba(255,255,255,.12);border-radius:var(--RL);
+  padding:clamp(32px,5vw,56px);
+  background:radial-gradient(ellipse at 20% 50%,rgba(0,212,255,.10),transparent 40%),
+             radial-gradient(ellipse at 80% 50%,rgba(139,92,246,.12),transparent 40%),
+             var(--surface);
+  display:flex;justify-content:space-between;align-items:center;gap:28px;flex-wrap:wrap;
+  box-shadow:0 40px 100px rgba(0,0,0,.50);position:relative;overflow:hidden}
+.cta-band::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(0,212,255,.45),rgba(139,92,246,.45),transparent)}
+.cta-left{max-width:580px}
+.cta-left h2{font-size:clamp(1.8rem,3vw,2.8rem);margin-bottom:10px}
+.cta-left p{color:var(--muted);font-size:.95rem;line-height:1.72}
+.cta-r{display:flex;gap:10px;flex-wrap:wrap}
+
+/* ═══════════════════════════════════════════
+   FOOTER
+   ═══════════════════════════════════════════ */
+footer{border-top:1px solid var(--border);padding:40px 0}
+.foot{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap}
+.foot-brand{font-weight:800;font-size:1rem;margin-bottom:3px}
+.foot-sub{color:var(--dim);font-size:.78rem}
+.foot-links{display:flex;gap:18px}
+.foot-links a{color:var(--muted);font-size:.84rem;transition:color .15s}
+.foot-links a:hover{color:var(--cyan)}
+.foot-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.foot-copy{color:var(--dim);font-size:.78rem}
+.foot-legal{display:flex;gap:14px}
+.foot-legal a{color:var(--dim);font-size:.76rem;transition:color .15s}
+.foot-legal a:hover{color:var(--muted)}
+
+/* ═══════════════════════════════════════════
+   SCROLL REVEAL
+   ═══════════════════════════════════════════ */
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .5s ease,transform .5s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-d1{transition-delay:.08s}
+.reveal-d2{transition-delay:.16s}
+.reveal-d3{transition-delay:.24s}
+.reveal-d4{transition-delay:.32s}
+
+/* ═══════════════════════════════════════════
+   HERO ENTRANCE ANIMATION
+   ═══════════════════════════════════════════ */
+@keyframes heroIn{
+  0%{opacity:0;transform:translateY(40px) scale(.97)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+.hero-anim{animation:heroIn .9s cubic-bezier(.16,1,.3,1) both}
+.hero-anim-d1{animation-delay:.15s}
+.hero-anim-d2{animation-delay:.30s}
+.hero-anim-d3{animation-delay:.45s}
+.hero-anim-d4{animation-delay:.60s}
+.hero-anim-d5{animation-delay:.75s}
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════════════ */
+@media(max-width:960px){
+  nav.links{display:none}
+  .hero-inner{grid-template-columns:1fr;text-align:center}
+  .hero-left{align-items:center}
+  .hero-lead{max-width:100%}
+  .hero-ctas,.hero-badges{justify-content:center}
+  .hero-vis{max-width:440px;margin:0 auto}
+  .logo-stage{min-height:340px}
+  .products-scroll,.services{grid-template-columns:1fr}
+  .pillars{grid-template-columns:repeat(2,1fr)}
+  .process-track{grid-template-columns:repeat(2,1fr);gap:8px}
+  .proc-line{display:none!important}
+  .cta-band{flex-direction:column;align-items:flex-start}
+  .foot{flex-direction:column}
+  .foot-right{align-items:flex-start}
+}
+@media(max-width:600px){
+  .shell{width:100%;padding:0 20px}
+  .hero{padding:100px 0 40px;min-height:auto}
+  h1{font-size:2.4rem}
+  .logo-stage{min-height:260px}
+  .fb{display:none}
+  .brand-sub{display:none}
+  .pillars{grid-template-columns:1fr}
+  .process-track{grid-template-columns:1fr}
+  section{padding:56px 0}
+  /* Carousel mode for products */
+  .products-scroll{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding-bottom:12px;-webkit-overflow-scrolling:touch}
+  .products-scroll::-webkit-scrollbar{display:none}
+  .prod{min-width:85vw;scroll-snap-align:start;flex-shrink:0}
+  .scroll-hint{display:flex!important}
+}
+
+/* Scroll hint (mobile only) */
+.scroll-hint{display:none;justify-content:center;gap:6px;margin-top:12px}
+.scroll-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.15)}
+.scroll-dot.active{background:var(--cyan)}
+  </style>
+</head>
+<body>
+
+<!-- Animated background canvas -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- ═══════════ HEADER ═══════════ -->
+<header>
+  <div class="shell">
+    <div class="nav">
+      <a class="brand" href="#top">
+        <img class="brand-logo" src="assets/tasha-labs-tl-icon.png" alt="TL"/>
+        <div>
+          <span class="brand-name">TASHA LABS</span>
+          <small class="brand-sub">
+            <span data-pt>IA • Tecnologia • Gamificação</span>
+            <span data-en>AI • Technology • Gamification</span>
+          </small>
+        </div>
+      </a>
+      <nav class="links">
+        <a href="#pilares"><span data-pt>Pilares</span><span data-en>Pillars</span></a>
+        <a href="#produtos"><span data-pt>Produtos</span><span data-en>Products</span></a>
+        <a href="#servicos"><span data-pt>Serviços</span><span data-en>Services</span></a>
+        <a href="#processo"><span data-pt>Processo</span><span data-en>Process</span></a>
+      </nav>
+      <div class="nav-r">
+        <button class="lt" onclick="toggleLang()" aria-label="Switch language">
+          <div class="lt-pill"></div>
+          <span class="lpt">PT</span><span class="len">EN</span>
+        </button>
+        <a class="btn btn-p" href="#contato" style="height:40px;padding:0 18px;font-size:.84rem">
+          <span data-pt>Contato</span><span data-en>Contact</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ═══════════ HERO ═══════════ -->
+<section class="hero">
+  <div class="shell hero-inner">
+    <div class="hero-left">
+      <h1 class="hero-anim">
+        <span data-pt>Criamos produtos com <span class="gt">inteligência artificial.</span></span>
+        <span data-en>We build products with <span class="gt">artificial intelligence.</span></span>
+      </h1>
+      <p class="hero-lead hero-anim hero-anim-d2">
+        <span data-pt>Estúdio de produtos digitais que une IA aplicada, engenharia de software e experiências gamificadas para criar soluções que escalam.</span>
+        <span data-en>A digital product studio combining applied AI, software engineering and gamified experiences to build solutions that scale.</span>
+      </p>
+      <div class="hero-ctas hero-anim hero-anim-d3">
+        <a class="btn btn-p" href="#produtos"><span data-pt>Ver produtos</span><span data-en>See products</span></a>
+        <a class="btn btn-g" href="#contato"><span data-pt>Falar com a gente</span><span data-en>Get in touch</span></a>
+      </div>
+      <div class="hero-badges hero-anim hero-anim-d4">
+        <div class="hbadge"><span class="hb-icon">🧠</span><span data-pt>IA aplicada</span><span data-en>Applied AI</span></div>
+        <div class="hbadge"><span class="hb-icon">⚡</span><span data-pt>Desenvolvimento</span><span data-en>Engineering</span></div>
+        <div class="hbadge"><span class="hb-icon">◈</span><span data-pt>Tecnologia</span><span data-en>Technology</span></div>
+        <div class="hbadge"><span class="hb-icon">🏆</span><span data-pt>Gamificação</span><span data-en>Gamification</span></div>
+      </div>
+    </div>
+    <div class="hero-vis hero-anim hero-anim-d5">
+      <div class="hero-card">
+        <div class="logo-stage">
+          <img src="assets/logo-tasha-labs-original.png" alt="Tasha Labs"/>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════ PILLARS ═══════════ -->
+<section id="pilares">
+  <div class="shell">
+    <div class="sec-head reveal" style="text-align:center;margin-left:auto;margin-right:auto">
+      <span class="sec-label"><span data-pt>Pilares</span><span data-en>Pillars</span></span>
+      <h2><span data-pt>Construído sobre quatro pilares.</span><span data-en>Built on four product pillars.</span></h2>
+    </div>
+    <div class="pillars">
+      <div class="pillar reveal reveal-d1">
+        <div class="p-icon">🧠</div>
+        <h3><span data-pt>IA Aplicada</span><span data-en>Applied AI</span></h3>
+        <p><span data-pt>Automação, geração, recomendação e análise com IA para problemas reais.</span><span data-en>Automation, generation, recommendation and analysis powered by AI for real problems.</span></p>
+      </div>
+      <div class="pillar reveal reveal-d2">
+        <div class="p-icon">&lt;/&gt;</div>
+        <h3><span data-pt>Engenharia</span><span data-en>Engineering</span></h3>
+        <p><span data-pt>Arquitetura, escalabilidade, testes e evolução contínua.</span><span data-en>Architecture, scalability, testing and continuous evolution.</span></p>
+      </div>
+      <div class="pillar reveal reveal-d3">
+        <div class="p-icon">◈</div>
+        <h3><span data-pt>Produto</span><span data-en>Product</span></h3>
+        <p><span data-pt>Fluxos para clareza, ativação e valor percebido desde o primeiro uso.</span><span data-en>Flows for clarity, activation and perceived value from the first use.</span></p>
+      </div>
+      <div class="pillar reveal reveal-d4">
+        <div class="p-icon">🏆</div>
+        <h3><span data-pt>Gamificação</span><span data-en>Gamification</span></h3>
+        <p><span data-pt>Progressão, metas e recompensas para retenção e recorrência.</span><span data-en>Progression, goals and rewards for retention and recurring usage.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════ PRODUCTS ═══════════ -->
+<section id="produtos">
+  <div class="shell">
+    <div class="sec-head reveal">
+      <span class="sec-label"><span data-pt>Produtos</span><span data-en>Products</span></span>
+      <h2><span data-pt>Nossos produtos com IA.</span><span data-en>Our AI-powered products.</span></h2>
+      <p><span data-pt>Cada produto é independente mas compartilha a mesma base tecnológica. Todos em desenvolvimento — acompanhe os lançamentos.</span><span data-en>Each product is independent but shares the same tech foundation. All in development — follow our launches.</span></p>
+    </div>
+    <div class="products-scroll">
+      <article class="prod reveal reveal-d1" onclick="openModal('bio')">
+        <div class="prod-glow pg1"></div>
+        <span class="tag">Creator SaaS</span>
+        <h3>Tasha Bio</h3>
+        <p><span data-pt>Mini-sites, links para bio, templates premium e analytics de conversão.</span><span data-en>Mini-sites, bio links, premium templates and conversion analytics.</span></p>
+        <div class="prod-status"><span class="status-dot"></span><span class="status-text"><span data-pt>Em breve</span><span data-en>Coming soon</span></span></div>
+        <div class="prod-peek"><span data-pt>Ver preview →</span><span data-en>See preview →</span></div>
+      </article>
+      <article class="prod reveal reveal-d2" onclick="openModal('fit')">
+        <div class="prod-glow pg2"></div>
+        <span class="tag">Fitness AI</span>
+        <h3>Tasha Fit</h3>
+        <p><span data-pt>Treinos com IA gerados a partir de fotos do espaço, equipamentos e objetivos.</span><span data-en>AI-generated workouts from photos of your space, equipment and goals.</span></p>
+        <div class="prod-status"><span class="status-dot"></span><span class="status-text"><span data-pt>Em breve</span><span data-en>Coming soon</span></span></div>
+        <div class="prod-peek"><span data-pt>Ver preview →</span><span data-en>See preview →</span></div>
+      </article>
+      <article class="prod reveal reveal-d3" onclick="openModal('trip')">
+        <div class="prod-glow pg3"></div>
+        <span class="tag">Travel AI</span>
+        <h3>Tasha Trip</h3>
+        <p><span data-pt>Roteiros inteligentes com IA, orçamento, estilo de viagem e lista de compras.</span><span data-en>AI-powered itineraries with budget, travel style and shopping list.</span></p>
+        <div class="prod-status"><span class="status-dot"></span><span class="status-text"><span data-pt>Em breve</span><span data-en>Coming soon</span></span></div>
+        <div class="prod-peek"><span data-pt>Ver preview →</span><span data-en>See preview →</span></div>
+      </article>
+    </div>
+    <div class="scroll-hint">
+      <div class="scroll-dot active"></div>
+      <div class="scroll-dot"></div>
+      <div class="scroll-dot"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Product modals -->
+<div class="modal-overlay" id="modal-bio" onclick="closeModal(event,'bio')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal(event,'bio')">✕</button>
+    <span class="tag">Creator SaaS</span>
+    <h2>Tasha Bio</h2>
+    <img class="modal-img" src="assets/hero-post.png" alt="Tasha Bio Preview"/>
+    <p><span data-pt>Uma plataforma completa para presença digital: crie páginas profissionais, organize seus links, acompanhe métricas de acesso e converta visitantes em seguidores, clientes ou leads.</span><span data-en>A complete platform for digital presence: create professional pages, organize your links, track visitor metrics and convert visitors into followers, clients or leads.</span></p>
+    <div class="modal-feats">
+      <div class="modal-feat"><span data-pt>Landing pages pessoais e comerciais</span><span data-en>Personal and business landing pages</span></div>
+      <div class="modal-feat"><span data-pt>Analytics de cliques e conversão</span><span data-en>Click and conversion analytics</span></div>
+      <div class="modal-feat"><span data-pt>Templates visuais de alta percepção</span><span data-en>High-perception visual templates</span></div>
+      <div class="modal-feat"><span data-pt>IA para sugestão de textos e otimização</span><span data-en>AI-powered text suggestions and optimization</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-fit" onclick="closeModal(event,'fit')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal(event,'fit')">✕</button>
+    <span class="tag">Fitness AI</span>
+    <h2>Tasha Fit</h2>
+    <img class="modal-img" src="assets/hero-post.png" alt="Tasha Fit Preview"/>
+    <p><span data-pt>Treinos personalizados com inteligência artificial. Envie fotos do seu espaço e equipamentos, defina seus objetivos e receba um plano de treino adaptado à sua realidade.</span><span data-en>Personalized workouts powered by AI. Send photos of your space and equipment, set your goals and receive a training plan adapted to your reality.</span></p>
+    <div class="modal-feats">
+      <div class="modal-feat"><span data-pt>Wizard com fotos e perfil do aluno</span><span data-en>Photo-based wizard and student profile</span></div>
+      <div class="modal-feat"><span data-pt>Portal para personal trainer</span><span data-en>Personal trainer portal</span></div>
+      <div class="modal-feat"><span data-pt>Metas, evolução e gamificação</span><span data-en>Goals, progression and gamification</span></div>
+      <div class="modal-feat"><span data-pt>Adaptação contínua ao seu progresso</span><span data-en>Continuous adaptation to your progress</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-trip" onclick="closeModal(event,'trip')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal(event,'trip')">✕</button>
+    <span class="tag">Travel AI</span>
+    <h2>Tasha Trip</h2>
+    <img class="modal-img" src="assets/hero-post.png" alt="Tasha Trip Preview"/>
+    <p><span data-pt>Planejamento de viagens inteligente. Defina destino, datas, orçamento e estilo de viagem — a IA monta um roteiro completo dia a dia com atrações, restaurantes, deslocamentos e lista de compras.</span><span data-en>Smart travel planning. Set destination, dates, budget and travel style — the AI builds a complete day-by-day itinerary with attractions, restaurants, transportation and shopping list.</span></p>
+    <div class="modal-feats">
+      <div class="modal-feat"><span data-pt>Wizard para viagens familiares, premium ou econômicas</span><span data-en>Wizard for family, premium or budget trips</span></div>
+      <div class="modal-feat"><span data-pt>Roteiro dia a dia + lista de compras</span><span data-en>Day-by-day itinerary + shopping list</span></div>
+      <div class="modal-feat"><span data-pt>Estimativas de custo e tempo</span><span data-en>Cost and time estimates</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ═══════════ SERVICES ═══════════ -->
+<section id="servicos">
+  <div class="shell">
+    <div class="sec-head reveal">
+      <span class="sec-label"><span data-pt>Serviços</span><span data-en>Services</span></span>
+      <h2><span data-pt>Criamos ferramentas com IA para empresas.</span><span data-en>We build AI tools for companies.</span></h2>
+      <p><span data-pt>Aplicações, automações e protótipos para quem quer aplicar IA em processos reais.</span><span data-en>Applications, automations and prototypes for those who want to apply AI to real workflows.</span></p>
+    </div>
+    <div class="services">
+      <article class="svc reveal reveal-d1">
+        <div>
+          <div class="svc-num">01</div>
+          <span class="tag">AI Tools</span>
+          <h3 style="margin-top:12px"><span data-pt>Ferramentas internas</span><span data-en>Internal tools</span></h3>
+          <p style="margin-top:6px"><span data-pt>Dashboards, assistentes, geração de documentos e automações para reduzir trabalho manual.</span><span data-en>Dashboards, assistants, document generation and automations to reduce manual work.</span></p>
+        </div>
+        <a class="btn btn-g" href="#contato" style="margin-top:16px;width:fit-content;height:40px;padding:0 16px;font-size:.82rem"><span data-pt>Solicitar proposta</span><span data-en>Request proposal</span></a>
+      </article>
+      <article class="svc reveal reveal-d2">
+        <div>
+          <div class="svc-num">02</div>
+          <span class="tag">MVP Studio</span>
+          <h3 style="margin-top:12px"><span data-pt>Protótipos e MVPs</span><span data-en>Prototypes and MVPs</span></h3>
+          <p style="margin-top:6px"><span data-pt>Do conceito à primeira versão: landing, backend, frontend, IA e fluxo de testes.</span><span data-en>From concept to first version: landing, backend, frontend, AI and testing flow.</span></p>
+        </div>
+        <a class="btn btn-g" href="#contato" style="margin-top:16px;width:fit-content;height:40px;padding:0 16px;font-size:.82rem"><span data-pt>Começar projeto</span><span data-en>Start project</span></a>
+      </article>
+      <article class="svc reveal reveal-d3">
+        <div>
+          <div class="svc-num">03</div>
+          <span class="tag">Automation</span>
+          <h3 style="margin-top:12px"><span data-pt>Integrações e agentes</span><span data-en>Integrations and agents</span></h3>
+          <p style="margin-top:6px"><span data-pt>Conectores, agentes, APIs e automações conectadas aos sistemas da empresa.</span><span data-en>Connectors, agents, APIs and automations connected to company systems.</span></p>
+        </div>
+        <a class="btn btn-g" href="#contato" style="margin-top:16px;width:fit-content;height:40px;padding:0 16px;font-size:.82rem"><span data-pt>Falar com a Tasha</span><span data-en>Talk to Tasha</span></a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════ PROCESS (Gamified) ═══════════ -->
+<section id="processo">
+  <div class="shell">
+    <div class="sec-head reveal" style="text-align:center;margin-left:auto;margin-right:auto">
+      <span class="sec-label"><span data-pt>Processo</span><span data-en>Process</span></span>
+      <h2><span data-pt>De ideia a produto em 4 fases.</span><span data-en>From idea to product in 4 phases.</span></h2>
+    </div>
+    <div class="process-track">
+      <div class="proc reveal reveal-d1">
+        <div class="proc-badge">🔍</div>
+        <div class="proc-line"></div>
+        <div class="proc-label">PHASE 01</div>
+        <h3><span data-pt>Descoberta</span><span data-en>Discovery</span></h3>
+        <p><span data-pt>Problema, público, proposta de valor e oportunidades de IA.</span><span data-en>Problem, audience, value proposition and AI opportunities.</span></p>
+        <div class="xp-bar"><div class="xp-fill" style="width:25%"></div></div>
+      </div>
+      <div class="proc reveal reveal-d2">
+        <div class="proc-badge">🧪</div>
+        <div class="proc-line"></div>
+        <div class="proc-label">PHASE 02</div>
+        <h3><span data-pt>Protótipo</span><span data-en>Prototype</span></h3>
+        <p><span data-pt>Fluxos, telas, arquitetura e validação rápida.</span><span data-en>Flows, screens, architecture and quick validation.</span></p>
+        <div class="xp-bar"><div class="xp-fill" style="width:50%"></div></div>
+      </div>
+      <div class="proc reveal reveal-d3">
+        <div class="proc-badge">🚀</div>
+        <div class="proc-line"></div>
+        <div class="proc-label">PHASE 03</div>
+        <h3>MVP</h3>
+        <p><span data-pt>Primeira versão utilizável com auth, dados e IA.</span><span data-en>First usable version with auth, data and AI.</span></p>
+        <div class="xp-bar"><div class="xp-fill" style="width:75%"></div></div>
+      </div>
+      <div class="proc reveal reveal-d4">
+        <div class="proc-badge">⭐</div>
+        <div class="proc-line"></div>
+        <div class="proc-label">PHASE 04</div>
+        <h3><span data-pt>Escala</span><span data-en>Scale</span></h3>
+        <p><span data-pt>Métricas, pagamentos e crescimento contínuo.</span><span data-en>Metrics, payments and continuous growth.</span></p>
+        <div class="xp-bar"><div class="xp-fill" style="width:100%"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════ CTA ═══════════ -->
+<section id="contato">
+  <div class="shell">
+    <div class="cta-band reveal">
+      <div class="cta-left">
+        <h2><span data-pt>Vamos construir algo juntos?</span><span data-en>Let's build something together?</span></h2>
+        <p><span data-pt>Fale com a Tasha Labs para criar produtos digitais, automações e ferramentas com IA aplicada.</span><span data-en>Talk to Tasha Labs to build digital products, automations and tools with applied AI.</span></p>
+      </div>
+      <div class="cta-r">
+        <a class="btn btn-p" href="mailto:contato@tashalabs.com.br"><span data-pt>Entrar em contato</span><span data-en>Contact us</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ═══════════ FOOTER ═══════════ -->
+<footer>
+  <div class="shell">
+    <div class="foot">
+      <div>
+        <div class="foot-brand">TASHA LABS</div>
+        <div class="foot-sub">
+          <span data-pt>IA • Tecnologia • Desenvolvimento • Gamificação</span>
+          <span data-en>AI • Technology • Development • Gamification</span>
+        </div>
+      </div>
+      <div class="foot-links">
+        <a href="#produtos"><span data-pt>Produtos</span><span data-en>Products</span></a>
+        <a href="#servicos"><span data-pt>Serviços</span><span data-en>Services</span></a>
+        <a href="#contato"><span data-pt>Contato</span><span data-en>Contact</span></a>
+      </div>
+      <div class="foot-right">
+        <div class="foot-copy">
+          <span data-pt>© 2026 Tasha Labs. Feito no Brasil.</span>
+          <span data-en>© 2026 Tasha Labs. Made in Brazil.</span>
+        </div>
+        <div class="foot-legal">
+          <a href="./legal/privacidade.html"><span data-pt>Privacidade</span><span data-en>Privacy</span></a>
+          <a href="./legal/termos.html"><span data-pt>Termos</span><span data-en>Terms</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ── Language ───────────────────────────────────── */
+function setLang(l){
+  const r=document.documentElement;
+  r.setAttribute('data-lang',l);
+  r.lang=l==='pt'?'pt-BR':'en';
+  document.title=l==='pt'?'Tasha Labs — IA, Tecnologia e Produtos Gamificados':'Tasha Labs — AI, Technology and Gamified Products';
+  try{localStorage.setItem('tasha_lang',l)}catch(e){}
+}
+function toggleLang(){setLang((document.documentElement.getAttribute('data-lang')||'pt')==='pt'?'en':'pt')}
+try{const s=localStorage.getItem('tasha_lang');if(s)setLang(s)}catch(e){}
+
+/* ── Modals ─────────────────────────────────────── */
+function openModal(id){
+  const el=document.getElementById('modal-'+id);
+  if(el){el.classList.add('active');document.body.style.overflow='hidden'}
+}
+function closeModal(e,id){
+  const el=document.getElementById('modal-'+id);
+  if(el){el.classList.remove('active');document.body.style.overflow=''}
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    document.querySelectorAll('.modal-overlay.active').forEach(m=>{m.classList.remove('active')});
+    document.body.style.overflow='';
+  }
+});
+
+/* ── Scroll reveal ──────────────────────────────── */
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')});
+},{threshold:.1,rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+/* ── Mobile carousel dots ───────────────────────── */
+const scrollC=document.querySelector('.products-scroll');
+const dots=document.querySelectorAll('.scroll-dot');
+if(scrollC&&dots.length){
+  scrollC.addEventListener('scroll',()=>{
+    const idx=Math.round(scrollC.scrollLeft/(scrollC.scrollWidth/3));
+    dots.forEach((d,i)=>d.classList.toggle('active',i===idx));
+  });
+}
+
+/* ── XP bar animation on scroll ─────────────────── */
+const xpObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const fill=e.target.querySelector('.xp-fill');
+      if(fill){const w=fill.style.width;fill.style.width='0';requestAnimationFrame(()=>{fill.style.width=w})}
+    }
+  });
+},{threshold:.3});
+document.querySelectorAll('.proc').forEach(el=>xpObs.observe(el));
+
+/* ── Animated background ────────────────────────── */
+(function(){
+  const c=document.getElementById('bg-canvas');
+  if(!c)return;
+  const ctx=c.getContext('2d');
+  let W,H;
+  function resize(){W=c.width=window.innerWidth;H=c.height=window.innerHeight}
+  resize();window.addEventListener('resize',resize);
+
+  const orbs=[
+    {x:.15,y:.1,r:280,color:'rgba(0,212,255,.12)',dx:.0003,dy:.0002},
+    {x:.85,y:.25,r:220,color:'rgba(139,92,246,.14)',dx:-.0002,dy:.0003},
+    {x:.45,y:.85,r:200,color:'rgba(217,70,239,.10)',dx:.0002,dy:-.0002},
+  ];
+
+  function draw(t){
+    ctx.clearRect(0,0,W,H);
+    orbs.forEach(o=>{
+      const cx=(o.x+Math.sin(t*o.dx)*0.08)*W;
+      const cy=(o.y+Math.cos(t*o.dy)*0.08)*H;
+      const g=ctx.createRadialGradient(cx,cy,0,cx,cy,o.r);
+      g.addColorStop(0,o.color);g.addColorStop(1,'transparent');
+      ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    });
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
